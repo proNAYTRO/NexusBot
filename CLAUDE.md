@@ -6,8 +6,8 @@ Guidance for agents working in this repo.
 
 KreweNexus is a general-purpose Discord bot: Clash of Clans lookups (player linking,
 clan/league/battle views, base-pack posting) plus everyday server utilities (reminders,
-to-dos, emoji/sticker stealing, forum cloning, role-permission copying, clan showcase
-embeds).
+to-dos, shared role-editable boards, emoji/sticker stealing, forum cloning,
+role-permission copying, clan showcase embeds).
 
 **There is no database and no background capture pipeline.** The SQLite war-capture
 system, the CWL pipeline, roster allocation, `/nexstats`, and the Nexdle card-trading
@@ -84,6 +84,12 @@ Converting them to Components V2 is an open, optional cleanup.
 - **Persistent views**: only `cogs/clash/countdowns.py` needs one. It registers its
   select menu with `bot.add_view(...)` in `cog_load` so old panels keep working
   after a restart.
+- **Raw component dispatch**: `/nexboard` registers no view at all. Buttons carry
+  `custom_id="nexboard:{board_id}:{action}:{arg}:{page}"` and a cog-level
+  `on_interaction` listener parses them, mutates the JSON store and re-renders the
+  message. That's what lets a public board survive restarts and scale to any number
+  of boards without `add_view`. Paging is read-only and open to everyone; mutations
+  require the board's role, its creator, or an admin.
 - **Link buttons** (`ButtonStyle.link`) carry no `custom_id`, so posted **Copy
   Layout** / **Copy Army** buttons never expire.
 
@@ -97,6 +103,7 @@ Converting them to Components V2 is an open, optional cleanup.
 | `cogs/core/emotes.py` | `!nteal` (reply) — steal every custom emote in a message (needs Manage Emojis) |
 | `cogs/core/remind.py` | `/nexremind`, `/nexreminders` + a natural-language `on_message` listener ("remind me in 2h to …") |
 | `cogs/core/todo.py` | `/nextodo` — interactive checklist, quick-add, share snapshot |
+| `cogs/core/todo_boards.py` | `/nexboard create\|list\|delete\|repost` (Manage Server) — shared board a role can edit |
 | `cogs/clash/player.py` | `/nexlink`, `/nexunlink`, `/nexprofile` — account linking + profile card |
 | `cogs/clash/clan.py` | `/nexclan`, `/nexaddclan` *(admin)* — clan lookup, saved-clan list |
 | `cogs/clash/league.py` | `/nexleague` — weekly Ranked group standing |
@@ -116,6 +123,7 @@ Converting them to Components V2 is an open, optional cleanup.
 | `clan_tags.json` | `cogs/clash/clan.py` | `[{"tag": "#…", "name": "…"}]` |
 | `reminders.json` | `cogs/core/remind.py` | `{next_id, reminders: […]}` |
 | `todos.json` | `cogs/core/todo.py` | `{next_id, todos: […]}` |
+| `todo_boards.json` | `cogs/core/todo_boards.py` | `{next_id, boards: [{id, guild_id, channel_id, message_id, title, role_id, created_by, next_item_id, items: […]}]}` — atomic writes |
 | `countdowns.json` | `cogs/clash/countdowns.py` | `{guild_id: {category_id, clans: {tag: {channel_id, name}}}}` |
 | `clan_embeds.json` | `cogs/admin/_clan_embed_store.py` | `{clans: {name: {…}}, index_embed: {…}}` — atomic writes |
 
@@ -135,6 +143,8 @@ safe to delete on the host.
 - `emojis.py` — application-emoji IDs (`EMOJI_IDS`) and `emoji(name)` →
   `<:name:id>`. Uploaded once as *application* emojis (usable in any server);
   `ANIMATED` names need the `a:` prefix.
+- `todo_helpers.py` — shared due-date/priority parsing, progress bar and row
+  rendering for `/nextodo` + `/nexboard`, so both lists behave identically.
 - `base_pdf.py` — PyMuPDF extraction of base screenshots + `OpenLayout` links +
   captions from seller PDFs. Offline probe:
   `python -m utils.base_pdf <file.pdf> [--dump=DIR]`.

@@ -44,14 +44,16 @@ def _categories() -> dict[str, dict]:
         "reminders": {
             "icon": emoji("nex_bell"),
             "label": "Reminders & To-Dos",
-            "blurb": "Reminders, repeats, and your personal to-do list",
+            "blurb": "Reminders, repeats, personal to-dos, shared boards",
             "body": (
                 "`/nexremind <when> <text>` — set a reminder (`30m`, `2h30m`, `9pm`, `tomorrow 8am`; "
                 "optional daily/weekly repeat, channel or DM)\n"
                 "`/nexreminders` — list and cancel your reminders\n"
                 "…or just say **remind me in 2h to use my attacks** in chat — no command needed\n"
                 "`/nextodo` — your personal to-do list: check off, edit, delete, share a snapshot\n"
-                "`/nextodo task:<text>` — quick-add a task (optional priority + due date: `fri`, `3d`, `2026-08-01`)"
+                "`/nextodo task:<text>` — quick-add a task (optional priority + due date: `fri`, `3d`, `2026-08-01`)\n"
+                "`/nexboard create|list|delete|repost` — shared boards a role can edit: everyone clicks "
+                "the posted board to add / tick / delete tasks (creating needs Manage Server)"
             ),
         },
         "stealing": {

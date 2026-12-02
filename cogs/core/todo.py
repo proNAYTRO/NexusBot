@@ -21,7 +21,7 @@ import json
 import math
 import os
 import re
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 import discord
 from discord import app_commands
@@ -29,85 +29,21 @@ from discord.ext import commands
 
 from utils.constants import NEXUS_RED
 from utils.emojis import emoji
+from utils.todo_helpers import (
+    PRIO_DOT,
+    PRIO_ORDER,
+    due_label,
+    item_meta,
+    parse_due,
+    parse_priority,
+    progress_bar,
+)
 
 TODOS_FILE = "data/todos.json"
 MAX_PER_USER = 50
 MAX_TEXT = 150
 PAGE_SIZE = 7
 SNAPSHOT_SHOWN = 15
-
-PRIO_ORDER = {"high": 0, "medium": 1, "low": 2}
-PRIO_DOT = {"high": "nex_dnd", "medium": "nex_idle", "low": "nex_online"}
-
-_DUE_DAYS_RE = re.compile(r"^(\d{1,3})\s*d(?:ays?)?$", re.IGNORECASE)
-_DUE_DATE_RE = re.compile(r"^(?:(\d{4})-)?(\d{1,2})[-/](\d{1,2})$")
-_WEEKDAYS = {"mon": 0, "tue": 1, "wed": 2, "thu": 3, "fri": 4, "sat": 5, "sun": 6}
-
-
-def parse_due(text: str, today: date) -> date | None:
-    """Resolve a due string to a date, or None if unparseable."""
-    t = text.strip().lower()
-    if not t:
-        return None
-    if t in ("today", "tod"):
-        return today
-    if t in ("tomorrow", "tmr", "tom"):
-        return today + timedelta(days=1)
-
-    m = _DUE_DAYS_RE.match(t)
-    if m:
-        return today + timedelta(days=int(m.group(1)))
-
-    if t.isalpha() and t[:3] in _WEEKDAYS:
-        ahead = (_WEEKDAYS[t[:3]] - today.weekday()) % 7  # 0 → today
-        return today + timedelta(days=ahead)
-
-    m = _DUE_DATE_RE.match(t)
-    if m:
-        year_s, mon_s, day_s = m.groups()
-        try:
-            if year_s:
-                return date(int(year_s), int(mon_s), int(day_s))
-            d = date(today.year, int(mon_s), int(day_s))
-            return d if d >= today else d.replace(year=today.year + 1)
-        except ValueError:
-            return None
-    return None
-
-
-def _due_label(due_iso: str, today: date) -> str:
-    due = date.fromisoformat(due_iso)
-    pretty = due.strftime("%b %d").replace(" 0", " ")
-    if due < today:
-        return f"{emoji('nex_warning')} overdue ({pretty})"
-    if due == today:
-        return "due **today**"
-    if due == today + timedelta(days=1):
-        return "due tomorrow"
-    return f"due {pretty} (in {(due - today).days}d)"
-
-
-def _progress_bar(done: int, total: int, width: int = 8) -> str:
-    filled = round(done / total * width) if total else 0
-    cells = []
-    for i in range(width):
-        if i == 0:
-            name = "nex_bar_lstart_full" if filled > 0 else "nex_bar_lstart_empty"
-        elif i == width - 1:
-            name = "nex_bar_rend_full" if filled >= width else "nex_bar_rend_empty"
-        else:
-            name = "nex_bar_mid_full" if i < filled else "nex_bar_mid_empty"
-        cells.append(emoji(name))
-    return "".join(cells)
-
-
-def _item_meta(item: dict, today: date) -> str:
-    if item["done"]:
-        return f"{emoji('nex_success')} done"
-    parts = [f"{emoji(PRIO_DOT[item['priority']])} {item['priority']}"]
-    if item["due"]:
-        parts.append(_due_label(item["due"], today))
-    return " · ".join(parts)
 
 
 def _load_store() -> dict:
@@ -150,12 +86,10 @@ class TodoModal(discord.ui.Modal):
         layout, cog = self.layout, self.layout.cog
         notices = []
 
-        prio_raw = self.priority.value.strip().lower()
-        priority = {"h": "high", "m": "medium", "l": "low"}.get(prio_raw[:1]) if prio_raw else None
-        if prio_raw and priority is None:
-            notices.append(f"didn't recognise priority `{prio_raw}` — using medium")
-        if priority is None:
-            priority = self.item["priority"] if self.item else "medium"
+        fallback = self.item["priority"] if self.item else "medium"
+        priority, prio_notice = parse_priority(self.priority.value, default=fallback)
+        if prio_notice:
+            notices.append(prio_notice)
 
         due_raw = self.due.value.strip()
         due = None
@@ -208,7 +142,7 @@ class TodoListLayout(discord.ui.LayoutView):
         container = discord.ui.Container(accent_color=NEXUS_RED)
         container.add_item(discord.ui.TextDisplay(
             f"## {emoji('nn_nexus')} Your to-dos\n"
-            + (f"{_progress_bar(done_count, len(mine))} **{done_count}/{len(mine)}** done"
+            + (f"{progress_bar(done_count, len(mine))} **{done_count}/{len(mine)}** done"
                if mine else "-# Nothing on your list — hit **➕ Add task** below.")
         ))
         if self.notice:
@@ -228,7 +162,7 @@ class TodoListLayout(discord.ui.LayoutView):
                 btn.callback = self._make_toggle(item["id"])
             text = f"~~{item['text']}~~" if item["done"] else f"**{item['text']}**"
             container.add_item(discord.ui.Section(
-                discord.ui.TextDisplay(f"{text}\n-# {_item_meta(item, today)}"),
+                discord.ui.TextDisplay(f"{text}\n-# {item_meta(item, today)}"),
                 accessory=btn,
             ))
 
@@ -258,7 +192,7 @@ class TodoListLayout(discord.ui.LayoutView):
             select = discord.ui.Select(placeholder="✏️ Edit a task…", options=[
                 discord.SelectOption(
                     label=item["text"][:100], value=str(item["id"]),
-                    description=_item_meta(item, today).replace("*", "")[:100],
+                    description=item_meta(item, today).replace("*", "")[:100],
                     emoji=None,
                 )
                 for item in mine[:25]
@@ -354,7 +288,7 @@ class TodoSnapshotLayout(discord.ui.LayoutView):
         container = discord.ui.Container(accent_color=NEXUS_RED)
         container.add_item(discord.ui.TextDisplay(
             f"## {emoji('nn_nexus')} {user.display_name}'s to-do list\n"
-            f"{_progress_bar(done_count, len(items))} **{done_count}/{len(items)}** done"
+            f"{progress_bar(done_count, len(items))} **{done_count}/{len(items)}** done"
         ))
         container.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
         lines = []
@@ -362,7 +296,7 @@ class TodoSnapshotLayout(discord.ui.LayoutView):
             if item["done"]:
                 lines.append(f"{emoji('nex_success')} ~~{item['text']}~~")
             else:
-                due = f" — {_due_label(item['due'], today)}" if item["due"] else ""
+                due = f" — {due_label(item['due'], today)}" if item["due"] else ""
                 lines.append(f"{emoji(PRIO_DOT[item['priority']])} {item['text']}{due}")
         if len(items) > SNAPSHOT_SHOWN:
             lines.append(f"-# …and {len(items) - SNAPSHOT_SHOWN} more")
