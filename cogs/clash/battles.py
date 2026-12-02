@@ -3,7 +3,7 @@
 Uses the undocumented GET /players/{tag}/battlelog endpoint: the 50 most
 recent battles, attacks AND defenses, ranked and casual. Each entry carries
 an armyShareCode (on defenses it's the *attacker's* army), which becomes a
-CopyArmy deep-link button — same mechanism as /nexbasepost's Copy Layout.
+CopyArmy deep-link button.
 No timestamps and no opponent names in the payload, so battles are shown
 newest-first by list order with opponent tags only.
 """

@@ -83,15 +83,13 @@ def _categories() -> dict[str, dict]:
         "admin": {
             "icon": emoji("nex_settings"),
             "label": "Admin",
-            "blurb": "Clan showcases, base posts, roles, emojis (admin only)",
+            "blurb": "Clan showcases, roles, emojis (admin only)",
             "body": (
                 "`/nexaddclan <tag>` — save a clan tag + name for `/nexclan` autocomplete and "
                 "`/nexcountdowns` (`/nexclanembed` reads the same list)\n"
                 "`/nexclanembed edit|list|remove` — clan showcase embeds posted through a webhook: "
                 "live clan stats, one location (channel/thread) per clan\n"
                 "`/nexrules embed` — the clan index embed listing every posted showcase\n"
-                "`/nexbasepost <pdf>` — turn a base-seller PDF into layout posts with **Copy Layout** buttons "
-                "(private review first, then post)\n"
                 "`/nexcopyperms <channel> <source> <target>` — clone one role's channel permission "
                 "overwrite onto another role\n"
                 "`/nexemoji` — browse every application emoji currently uploaded\n"

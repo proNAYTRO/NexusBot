@@ -1,4 +1,3 @@
 discord.py>=2.6.0
 python-dotenv
 aiohttp
-PyMuPDF>=1.24.0

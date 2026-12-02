@@ -6,7 +6,7 @@ what each actually returns — including fields and endpoints the portal docs do
 Consult this before guessing what the API can or can't do.
 
 **General rules observed**
-- Auth: `Authorization: Bearer <key>`; key is IP-whitelisted (local dev vs Wispbyte need separate keys). Wrong IP → `403 accessDenied`.
+- Auth: `Authorization: Bearer <key>`; key is IP-whitelisted (local dev and the GCP VM need separate keys). Wrong IP → `403 accessDenied`.
 - Tags must be URL-encoded (`#` → `%23`).
 - List endpoints return `{items: [...], paging: {cursors}}` and accept `?limit=` (exception below).
 - Timestamps come as `20260712T040906.000Z` — normalise to ISO before comparing/storing.
