@@ -61,6 +61,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from utils.constants import is_admin
 from utils.emojis import emoji
 
 from ._clan_embed_store import (
@@ -2190,6 +2191,26 @@ class ClanEmbeds(
             )
         )
 
+    async def _require_admin(
+        self,
+        interaction: discord.Interaction,
+    ) -> bool:
+        """Gate every entry point — this file manages live webhook messages,
+        so it needs the same admin check as the other admin commands."""
+
+        if is_admin(interaction.user.id):
+            return True
+
+        await interaction.response.send_message(
+            (
+                f"{emoji('nex_error')} You don't have "
+                "permission to use this command."
+            ),
+            ephemeral=True,
+        )
+
+        return False
+
     # ========================================================================
     # /nexclanembed
     # ========================================================================
@@ -2211,6 +2232,9 @@ class ClanEmbeds(
         self,
         interaction: discord.Interaction,
     ):
+
+        if not await self._require_admin(interaction):
+            return
 
         tags = load_clan_tags()
 
@@ -2259,6 +2283,9 @@ class ClanEmbeds(
         self,
         interaction: discord.Interaction,
     ):
+
+        if not await self._require_admin(interaction):
+            return
 
         tags = load_clan_tags()
 
@@ -2315,6 +2342,9 @@ class ClanEmbeds(
         interaction: discord.Interaction,
         clan: str,
     ):
+
+        if not await self._require_admin(interaction):
+            return
 
         entry = self.store.get_clan(
             clan
@@ -2481,6 +2511,9 @@ class ClanEmbeds(
         self,
         interaction: discord.Interaction,
     ):
+
+        if not await self._require_admin(interaction):
+            return
 
         panel = IndexPanelView(
             self.store

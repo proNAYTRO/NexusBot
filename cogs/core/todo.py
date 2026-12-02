@@ -27,9 +27,9 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from utils.constants import NEXUS_RED
 from utils.emojis import emoji
 
-NEXUS_RED = 0xE8173A
 TODOS_FILE = "data/todos.json"
 MAX_PER_USER = 50
 MAX_TEXT = 150

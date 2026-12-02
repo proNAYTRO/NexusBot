@@ -2,9 +2,8 @@ import discord
 from discord.ext import commands
 from discord import app_commands
 
+from utils.constants import NEXUS_RED
 from utils.emojis import emoji
-
-NEXUS_RED = 0xE8173A
 
 OVERVIEW = "overview"
 
@@ -32,16 +31,14 @@ def _categories() -> dict[str, dict]:
         "clash": {
             "icon": emoji("nex_clash"),
             "label": "Clash Tools",
-            "blurb": "Clan lookups, ranked standings, battles, war stats",
+            "blurb": "Clan lookups, ranked standings, battles, war timers",
             "body": (
                 "`/nexclan <tag>` — look up a clan: members, CWL league, trophies (autocompletes saved clans)\n"
                 "`/nexleague [tag]` — your place in this week's Ranked league group: rank, trophies, W/L "
                 "(defaults to your linked accounts)\n"
                 "`/nexbattles [tag]` — browse your 50 most recent battles — attacks *and* defenses — with a "
                 "**Copy Army** button per battle; filter by ranked/casual and side\n"
-                "`/nexstats` — attack success-rate leaderboard, ClashPerk-style "
-                "(pass `user` to check someone else, or `clan` for a whole family clan's roster; "
-                "filter by war type, season, TH matchup, fresh/cleanup and more)"
+                "`/nexcountdowns` — war-timer voice channels, one per clan you pick (needs Manage Server)"
             ),
         },
         "reminders": {
@@ -81,32 +78,22 @@ def _categories() -> dict[str, dict]:
                 "`/nexhelp` — show this help"
             ),
         },
-        "admin_clash": {
-            "icon": emoji("nex_refresh"),
-            "label": "Admin — Clash",
-            "blurb": "War capture, rosters, base posts (admin only)",
-            "body": (
-                "`!nexcapture` — manually run a war data capture cycle now\n"
-                "`!nexstatus` — show last capture time and any errors per family clan\n"
-                "`/nexaddclan <tag>` — save a clan tag + name for `/nexclan` autocomplete\n"
-                "`/nexroster` — recommend a CWL roster allocation from ClashPerk signup exports "
-                "(`mode`, `size`, `clans`, `pine_assignment` to steer it)\n"
-                "`/nexbasepost <pdf>` — turn a base-seller PDF into layout posts with **Copy Layout** buttons "
-                "(private review first, then post)"
-            ),
-        },
-        "admin_server": {
+        "admin": {
             "icon": emoji("nex_settings"),
-            "label": "Admin — Server",
-            "blurb": "Roles, custom messages, button panels (admin only)",
+            "label": "Admin",
+            "blurb": "Clan showcases, base posts, roles, emojis (admin only)",
             "body": (
+                "`/nexaddclan <tag>` — save a clan tag + name for `/nexclan` autocomplete and "
+                "`/nexcountdowns` (`/nexclanembed` reads the same list)\n"
+                "`/nexclanembed edit|list|remove` — clan showcase embeds posted through a webhook: "
+                "live clan stats, one location (channel/thread) per clan\n"
+                "`/nexrules embed` — the clan index embed listing every posted showcase\n"
+                "`/nexbasepost <pdf>` — turn a base-seller PDF into layout posts with **Copy Layout** buttons "
+                "(private review first, then post)\n"
                 "`/nexcopyperms <channel> <source> <target>` — clone one role's channel permission "
                 "overwrite onto another role\n"
-                "`/nexmsg create|import|list|preview|delete` — manage saved custom messages "
-                "(simple form, Discohook JSON, or Components V2 export)\n"
-                "`/nexpanel <name>` — post a saved message, optionally with buttons that show other saved "
-                "messages (`as_name`/`as_avatar` for a custom identity)\n"
-                "`/nexemoji` — browse every application emoji currently uploaded"
+                "`/nexemoji` — browse every application emoji currently uploaded\n"
+                "`/duplicate_forum <source>` — clone a forum channel's tags, settings and starter posts"
             ),
         },
     }

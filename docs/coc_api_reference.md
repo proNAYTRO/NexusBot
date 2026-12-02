@@ -1,4 +1,4 @@
-/usage# CoC API Field Reference (surveyed live 2026-07-13)
+# CoC API Field Reference (surveyed live 2026-07-13)
 
 Every documented GET endpoint on `https://api.clashofclans.com/v1`, called with real family
 subjects (NAYTRO `#8Q82LPJPR`, KreweOfHydra `#GGRY80R0`, PineappleSxpres `#2LQYLVQ82`), recording
@@ -9,7 +9,7 @@ Consult this before guessing what the API can or can't do.
 - Auth: `Authorization: Bearer <key>`; key is IP-whitelisted (local dev vs Wispbyte need separate keys). Wrong IP → `403 accessDenied`.
 - Tags must be URL-encoded (`#` → `%23`).
 - List endpoints return `{items: [...], paging: {cursors}}` and accept `?limit=` (exception below).
-- Timestamps come as `20260712T040906.000Z` (normalise via `capture.py`'s `_parse_time()`).
+- Timestamps come as `20260712T040906.000Z` — normalise to ISO before comparing/storing.
 - Errors: `400 badRequest` (params), `403 accessDenied`/`accessDenied.invalidScope`, `404 notFound`.
 
 ## players
@@ -31,7 +31,7 @@ Consult this before guessing what the API can or can't do.
 | `/clans/{tag}/warlog` | War **summaries** only: `result` ('win'/'lose'/'tie'), `endTime`, `teamSize`, `attacksPerMember`, `battleModifier`, per-side stars/destruction/XP. No per-attack data. 403 if `isWarLogPublic` false |
 | `/clans/{tag}/currentwar` | Full live war: `state` ('notInWar'/'preparation'/'inWar'/'warEnded'), members with `attacks[]` (stars, %, order, duration). Member with no attacks yet has no `attacks` key. 403 if war log private |
 | `/clans/{tag}/currentwar/leaguegroup` | CWL group + `rounds[].warTags`. **404 `notFound` outside the CWL window** (confirmed mid-month) — not an error, just no active group |
-| `/clanwarleagues/wars/{warTag}` | Individual CWL war; war tags **persist permanently** (capture.py relies on this). Not re-tested in this survey (no live CWL; imported DB rows have numeric keys, not warTags) |
+| `/clanwarleagues/wars/{warTag}` | Individual CWL war; war tags **persist permanently**. Not re-tested in this survey (no live CWL). |
 | `/clans/{tag}/capitalraidseasons` | Raid weekends: totals + `members[]` (`attacks`, `attackLimit`+`bonusAttackLimit`, `capitalResourcesLooted`) + `attackLog[]`/`defenseLog[]` with per-district destruction |
 
 ## leagues
@@ -60,8 +60,8 @@ Consult this before guessing what the API can or can't do.
 
 ## What the official API does NOT give
 
-- **No historical regular-war detail** — `warlog` is summaries only; a war's attacks are gone once `currentwar` rolls over (hence the 30-min capture loop + `raw_json` column). CWL wars are the exception (permanent war tags).
-- **No per-player war attack history** — that's why `/nexstats` and `/nexroster` use ClashKing (`api.clashk.ing`, `/player/{tag}/warhits`, 100-record cap).
+- **No historical regular-war detail** — `warlog` is summaries only; a war's attacks are gone once `currentwar` rolls over. CWL wars are the exception (permanent war tags).
+- **No per-player war attack history** — the official API has no such endpoint; third-party trackers (e.g. ClashKing, `api.clashk.ing`) fill that gap.
 - **No timestamps or opponent names in battlelog**; only the last 50 battles.
 - **No live rank inside a ranked group** — compute it from `/leaguegroup` members (finished seasons: `placement` in `leaguehistory`).
 - **No army/base contents** beyond opaque `armyShareCode` strings (no unit-id mapping served); no base layouts.

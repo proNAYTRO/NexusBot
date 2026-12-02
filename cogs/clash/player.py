@@ -8,12 +8,12 @@ import os
 from urllib.parse import quote
 from typing import Optional
 
+from utils.constants import NEXUS_RED
 from utils.emojis import emoji
 
 COC_API_BASE = "https://api.clashofclans.com/v1"
 DATA_FILE    = "data/linked_accounts.json"
 MAX_LINKED   = 25
-NEXUS_RED    = 0xE8173A
 
 # --- Custom server emojis ------------------------------------------------------
 EMOJI_BK       = emoji("BK")

@@ -6,7 +6,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from cogs.cwl.capture import ADMIN_ID
+from utils.constants import is_admin
 from utils.emojis import emoji
 
 
@@ -32,7 +32,7 @@ class RolesCog(commands.Cog):
         target: discord.Role,
         destination_channel: Optional[discord.abc.GuildChannel] = None,
     ) -> None:
-        if interaction.user.id != ADMIN_ID:
+        if not is_admin(interaction.user.id):
             await interaction.response.send_message(
                 f"{emoji('nex_error')} You don't have permission to use this command.",
                 ephemeral=True,

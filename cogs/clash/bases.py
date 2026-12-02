@@ -6,7 +6,7 @@ privately, then it posts the approved ones to the current channel as an image + 
 `Name | Author | CC` title + a **Copy Layout** link button (opens the base in-game).
 
 All PDF parsing is in the cog-free utils/base_pdf.py; this cog is only the Discord
-review-and-post UI. Admin-gated like the other admin commands (`ADMIN_ID`).
+review-and-post UI. Admin-gated like the other admin commands (`utils.constants.is_admin`).
 
 Built on Discord's Components V2 (`discord.ui.LayoutView` + `Container`/`TextDisplay`/
 `MediaGallery`/`Separator`/`ActionRow`, discord.py >= 2.6) instead of classic
@@ -24,9 +24,8 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from cogs.cwl.capture import ADMIN_ID
-from cogs.cwl.verify import NEXUS_RED
 from utils.base_pdf import extract_bases
+from utils.constants import NEXUS_RED, is_admin
 from utils.emojis import emoji
 
 TITLE_MAX = 256
@@ -269,7 +268,7 @@ class Bases(commands.Cog):
     )
     @app_commands.describe(pdf="Base-pack PDF with layout links + screenshots")
     async def nexbasepost(self, interaction: discord.Interaction, pdf: discord.Attachment):
-        if interaction.user.id not in (1048729773926522981, 970651701726040074):
+        if not is_admin(interaction.user.id):
             await interaction.response.send_message(f"{emoji('nex_error')} Admin only.", ephemeral=True)
             return
         await interaction.response.defer(ephemeral=True)  # private review

@@ -37,9 +37,9 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from utils.constants import NEXUS_RED
 from utils.emojis import emoji
 
-NEXUS_RED = 0xE8173A
 REMINDERS_FILE = "data/reminders.json"
 MAX_PER_USER = 25
 MAX_TEXT = 200

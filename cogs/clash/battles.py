@@ -16,6 +16,7 @@ from discord import app_commands, ui
 from typing import Optional
 from urllib.parse import quote
 
+from utils.constants import NEXUS_RED
 from utils.emojis import emoji
 from cogs.clash.player import (
     COC_API_BASE,
@@ -26,7 +27,6 @@ from cogs.clash.player import (
     normalize_tag,
 )
 
-NEXUS_RED = 0xE8173A
 PER_PAGE  = 5
 
 BATTLE_TYPE_LABELS = {

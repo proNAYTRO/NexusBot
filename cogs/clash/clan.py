@@ -6,12 +6,11 @@ import json
 import os
 import urllib.parse
 
+from utils.constants import NEXUS_RED, is_admin
 from utils.emojis import emoji
 
 COC_API_BASE = "https://api.clashofclans.com/v1"
 CLAN_TAGS_FILE = "data/clan_tags.json"
-ALLOWED_USER_ID = 1048729773926522981
-NEXUS_RED = 0xE8173A
 
 WAR_LEAGUE_EMOJI = {
     48000000: emoji("nex_clash"),      # Unranked
@@ -152,7 +151,7 @@ class ClanCog(commands.Cog, name="Clan"):
     @app_commands.describe(tag="Clan tag to save (e.g. #GGRY80R0)")
     async def nexaddclan(self, interaction: discord.Interaction, tag: str) -> None:
         # Restrict to allowed user
-        if interaction.user.id != ALLOWED_USER_ID:
+        if not is_admin(interaction.user.id):
             await interaction.response.send_message(
                 f"{emoji('nex_error')} You don't have permission to use this command.",
                 ephemeral=True,

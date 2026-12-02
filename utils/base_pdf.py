@@ -8,8 +8,8 @@ a player copy the layout in-game, and it's the only thing here that can't be
 reconstructed from a picture.
 
 This module pulls each base out of a PDF with PyMuPDF (`fitz`) — cog-free and
-sync so it stays testable offline (`python -m utils.base_pdf <file.pdf>`), mirroring
-`utils/import_clashperk.py`. `cogs/clash/bases.py` wraps it in the `/nexbasepost`
+sync so it stays testable offline (`python -m utils.base_pdf <file.pdf>`).
+`cogs/clash/bases.py` wraps it in the `/nexbasepost`
 review-and-post command.
 
 Confirmed against three real sellers (2026-07): all embed the layout links as

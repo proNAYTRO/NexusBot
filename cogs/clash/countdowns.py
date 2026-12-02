@@ -20,10 +20,9 @@ import discord
 from discord import app_commands
 from discord.ext import commands, tasks
 
-log = logging.getLogger("nexusbot.countdowns")
+from utils.constants import NEXUS_RED, is_admin
 
-NEXUS_RED = 0xE8173A
-ADMIN_ID = 1048729773926522981
+log = logging.getLogger("nexusbot.countdowns")
 
 API = "https://api.clashofclans.com/v1"
 DATA_FILE = Path("data/countdowns.json")
@@ -171,7 +170,7 @@ class Countdowns(commands.Cog):
             await self.session.close()
 
     def allowed(self, user) -> bool:
-        return user.id == ADMIN_ID or user.guild_permissions.manage_guild
+        return is_admin(user.id) or user.guild_permissions.manage_guild
 
     # ---- CoC API
     async def api_get(self, path: str):

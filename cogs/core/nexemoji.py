@@ -9,10 +9,9 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from utils.constants import NEXUS_RED, is_admin
 from utils.emojis import EMOJI_IDS, emoji
 
-ADMIN_ID = 1048729773926522981
-NEXUS_RED = 0xE8173A
 _HEROES = {"BK", "AQ", "GW", "RC", "DD", "MP"}
 _LEAGUE_PREFIXES = {"Bronze", "Silver", "Gold", "Crystal", "Master", "Champ", "Titan", "Legend"}
 _CATEGORY_ORDER = ["nex_* UI Pack", "Heroes", "Town Hall Levels", "War League Ranks", "Misc / Branding"]
@@ -111,7 +110,7 @@ class NexEmoji(commands.Cog):
 
     @app_commands.command(name="nexemoji", description="[Admin] Show every application emoji currently uploaded")
     async def nexemoji(self, interaction: discord.Interaction):
-        if interaction.user.id != ADMIN_ID:
+        if not is_admin(interaction.user.id):
             await interaction.response.send_message(
                 f"{emoji('nex_error')} You don't have permission to use this command.", ephemeral=True
             )

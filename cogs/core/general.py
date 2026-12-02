@@ -16,9 +16,8 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from utils.constants import NEXUS_RED
 from utils.emojis import emoji
-
-NEXUS_RED = 0xE8173A
 
 
 def _panel(title: str, body: str, *, thumbnail: str | None = None) -> discord.ui.LayoutView:
